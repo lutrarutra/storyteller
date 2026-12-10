@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - Math: TeX in text, summaries, callouts and captions, `$…$` inline and `$$…$$` displayed, and
   `r.equation(tex, key=)` for numbered equations that `[](#key)` refers to as "Equation 1". Temml
