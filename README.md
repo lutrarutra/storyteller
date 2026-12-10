@@ -38,7 +38,7 @@ pip install "storyteller[deck]"     # PowerPoint decks (also needs LibreOffice, 
 ```
 
 The only hard dependencies are Pillow and markdown-it-py; matplotlib, plotly, pandas, numpy, polars,
-pygments and tifffile are used when installed.
+pygments and tifffile are used when installed. Math needs Node.js 18 or later.
 
 ```python
 import storyteller as sty
@@ -85,8 +85,11 @@ storyteller palette | demo
 - **Interactive where it helps.** Plotly charts, and explorers that link thresholds and filters to
   histograms, scatter plots and live counts, each with a static snapshot for viewers that block
   scripts.
-- **Cross-references.** `[](#key)` links to the figure, table or section with that key and reads
-  "Figure 3"; numbers stay right as sections are added, also in the PDF.
+- **Cross-references.** `[](#key)` links to the figure, table, equation or section with that key and
+  reads "Figure 3"; numbers stay right as sections are added, also in the PDF.
+- **Math.** TeX in text and captions (`$b_g$`, `$$…$$`) and numbered equations (`r.equation()`),
+  typeset to MathML by [Temml](https://temml.org) as the report is written, so it needs no script to
+  show. Typesetting runs Node.js (`node` on PATH).
 - **Comments.** Readers select text, right-click and comment, for other readers or for the agent.
   Comments survive rebuilds and stay with their words; the agent handles them with
   `storyteller comments`.

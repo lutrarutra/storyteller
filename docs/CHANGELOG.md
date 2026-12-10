@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Math: TeX in text, summaries, callouts and captions, `$…$` inline and `$$…$$` displayed, and
+  `r.equation(tex, key=)` for numbered equations that `[](#key)` refers to as "Equation 1". Temml
+  typesets it to MathML in Node.js as the text is added, so it shows without scripts, in the static
+  view, in print and in the PDF; a page with math embeds Noto Sans Math and Temml's stylesheet. TeX
+  that cannot be typeset shows as code, and the script, `finalize()` and `storyteller check` say why.
+
 ## 0.7.1
 
 - `storyteller pdf` prints with code flower's own Chromium in the sandbox (`CODEFLOWER_BROWSER_BIN`), so

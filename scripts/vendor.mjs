@@ -47,6 +47,28 @@ const PACKAGES = [
     version: '5.3.0',
     integrity: 'sha512-13w98iw2RcmYfZQRZPLSu+0YJK3HHm5A2XrpU26moFIAePmfiKfvkmEJUgkc8r5GNR+pbDijOueS1KdGAMAWmQ==',
     files: { 'files/fredoka-latin-wght-normal.woff2': 'fonts/fredoka-latin-wght-normal.woff2', LICENSE: 'fonts/fredoka.LICENSE' }
+  },
+  {
+    // TeX to MathML, run by Node when a report is written (tex.py): nothing of it runs in the page
+    // but its stylesheet, which reports with math carry.
+    name: 'temml',
+    version: '0.14.1',
+    integrity: 'sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==',
+    files: {
+      'dist/temml.min.js': 'vendor/temml.min.js',
+      'dist/Temml-NotoSans.css': 'vendor/temml-notosans.css',
+      LICENSE: 'vendor/temml.LICENSE'
+    }
+  },
+  {
+    // Only for reports with math (MathML): has the OpenType MATH table browsers lay math out with.
+    name: '@fontsource/noto-sans-math',
+    version: '5.3.1',
+    integrity: 'sha512-OPBQBl13TcZmTnBlzOoxKYKVi1GJHGPm2wj8fd8pqtY5pwq+rnYk5cau+28AWW6KCBwHE25dI6E9gQXXnYfmtg==',
+    files: {
+      'files/noto-sans-math-latin-400-normal.woff2': 'fonts/noto-sans-math-latin-400-normal.woff2',
+      LICENSE: 'fonts/noto-sans-math.LICENSE'
+    }
   }
 ];
 

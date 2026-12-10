@@ -49,6 +49,8 @@ class _Collector(HTMLParser):
             self._check_css(values["style"], f"style attribute of <{tag}>")
         if values.get("data-missing"):
             self.problems.append(f"image {values['data-missing']!r} was not found when the report was built")
+        if values.get("data-cf-math-error"):
+            self.problems.append(values["data-cf-math-error"])
         if values.get("data-cf-missing-ref"):
             self.problems.append(
                 f"link [](#{values['data-cf-missing-ref']}) leads nowhere: no block has that key, "

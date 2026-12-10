@@ -39,8 +39,8 @@ TOC_MARKS = {"pending": "○", "running": "◐", "error": "!"}
 # Bumped whenever the HTML a node renders to changes, so part hashes change with it.
 RENDER_VERSION = "2"
 
-# Blocks that carry a number in their caption, and the word for it.
-NUMBERED = {"figure": "Figure", "plotly": "Figure", "table": "Table"}
+# Blocks that carry a number (in their caption, or beside an equation), and the word for it.
+NUMBERED = {"figure": "Figure", "plotly": "Figure", "table": "Table", "equation": "Equation"}
 _REF = re.compile(rf'<a([^>]*?) {REF_ATTR}="([^"]*)"([^>]*)>(.*?)</a>', re.DOTALL)
 _REF_KEY = re.compile(rf'{REF_ATTR}="([^"]*)"')
 _HREF = re.compile(r' href="[^"]*"')
@@ -264,6 +264,12 @@ def _summary(node, ctx: Context, depth: int, attrs: str) -> str:
         f'<aside class="cf-block cf-summary"{attrs}><p class="cf-eyebrow">{title}</p>'
         f'<div class="cf-text">{ctx.resolve_html(node["html"])}</div></aside>'
     )
+
+
+def _equation(node, ctx: Context, depth: int, attrs: str) -> str:
+    number = ctx.numbers.get(id(node))
+    tag = f'<span class="cf-equation-number">({number})</span>' if number else ""
+    return f'<div class="cf-block cf-equation"{attrs}><div class="cf-math-display">{node["mathml"]}</div>{tag}</div>'
 
 
 def _metrics(node, ctx: Context, depth: int, attrs: str) -> str:
@@ -715,6 +721,7 @@ RENDERERS: dict[str, Callable[..., str]] = {
     "figure": _figure,
     "table": _table,
     "callout": _callout,
+    "equation": _equation,
     "code": _code,
     "grid": _grid,
     "tabs": _tabs,
@@ -758,6 +765,34 @@ def _font_faces() -> str:
             f"src:url(data:font/woff2;base64,{data}) format('woff2')}}"
         )
     return "".join(rules)
+
+
+MATH_FONT = "noto-sans-math-latin-400-normal.woff2"
+
+
+@cache
+def _temml_css() -> str:
+    """Temml's stylesheet for its MathML, with the embedded font in place of the one it loads, and
+    without \\cancelto's arrow: its mask is an SVG whose url(#a) `check` cannot tell from a link. And
+    without comments, whose `<mo>` would make DOMPurify drop the whole element in the static view."""
+    css = re.sub(r"/\*.*?\*/", "", asset_text("vendor/temml-notosans.css"), flags=re.DOTALL)
+    css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
+    css = re.sub(r"\.tml-cancelto\s*\{[^}]*\}", "", css)
+    return css.replace('"NotoSans Math"', "'Noto Sans Math'")
+
+
+def _math_style(fonts: bool) -> str:
+    """For pages with math: Temml's stylesheet, and the math font, so that math looks the same
+    everywhere and in the PDF on Linux, which has no math font of its own. It is an element of its
+    own, which tells a live page to reload when the first math arrives."""
+    face = ""
+    if fonts:
+        data = base64.b64encode(asset_bytes(f"fonts/{MATH_FONT}")).decode("ascii")
+        face = (
+            "@font-face{font-family:'Noto Sans Math';font-style:normal;font-weight:400;font-display:swap;"
+            f"src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+        )
+    return f'<style data-cf-lib="math">{face}{_temml_css()}</style>'
 
 
 def _theme_css(meta: dict[str, Any]) -> str:
@@ -900,6 +935,7 @@ def render_document(
         if name in LIBRARIES
     )
     live = f'<meta name="cf-live" content="{escape(live_url)}">' if live_url else ""
+    math = _math_style(fonts) if any("<math" in part for part in parts) else ""
     title = escape(meta.get("title", "Report"))
     favicon = base64.b64encode(asset_bytes("logo.svg")).decode("ascii")
     return (
@@ -909,7 +945,7 @@ def render_document(
         f'<meta name="generator" content="storyteller {escape(__version__)}">{live}'
         f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{favicon}">'
         f"<title>{title}</title>"
-        f"<style>{_font_faces() if fonts else ''}</style>"
+        f"<style>{_font_faces() if fonts else ''}</style>{math}"
         f"<style>{_theme_css(meta)}{asset_text('report.css')}</style></head>"
         '<body><div class="cf-report">'
         f'<div class="cf-layout">{_toc(toc_sections, draft)}<main class="cf-sheet">'

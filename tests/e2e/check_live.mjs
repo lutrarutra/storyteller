@@ -86,6 +86,21 @@ r.move("notes", before="qc")
   check(toc.indexOf('#s-notes') < toc.indexOf('#s-qc'), `contents follow the new order: ${toc}`);
   check((await page.evaluate(() => window.__marker)) === 'same page', 'move patched in place, not reloaded');
   check(await page.evaluate(() => document.querySelector('#s-later').__kept === true), 'section the move did not touch kept as it was');
+
+  // The first math brings its stylesheet and font in the head, which a patch cannot add: reload.
+  run(`
+import storyteller as sty
+r = sty.Report.open("reports/live")
+with r.section("notes", "Notes"):
+    r.text("version three, with $b_g$")
+`);
+  const typeset = await page
+    .waitForFunction(() => document.querySelector('#s-notes math') && document.querySelector('style[data-cf-lib="math"]'), null, { timeout: 10000 })
+    .then(() => true, () => false);
+  check(typeset, 'first math arrives with its stylesheet');
+  check((await page.evaluate(() => window.__marker)) !== 'same page', 'page reloaded for the math stylesheet');
+  await page.evaluate(() => document.fonts.ready);
+  check(await page.evaluate(() => document.fonts.check("16px 'Noto Sans Math'", '∑')), 'math font loaded');
   check(errors.length === 0, `no page errors ${errors.join(' | ')}`);
 } finally {
   await browser.close();

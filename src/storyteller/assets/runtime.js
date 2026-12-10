@@ -892,9 +892,10 @@
     const next = new DOMParser().parseFromString(html, 'text/html');
     const nextRoot = next.querySelector('.cf-report');
     if (!nextRoot) return false;
-    // A new library (e.g. the first plotly chart) needs its script to run: reload instead.
-    for (const library of next.querySelectorAll('script[data-cf-lib]')) {
-      if (!document.querySelector(`script[data-cf-lib="${library.dataset.cfLib}"]`)) return false;
+    // A new library (e.g. the first plotly chart) needs its script to run, and the math font
+    // its style in the head: reload instead.
+    for (const library of next.querySelectorAll('[data-cf-lib]')) {
+      if (!document.querySelector(`[data-cf-lib="${library.dataset.cfLib}"]`)) return false;
     }
     const parts = (scope) => [...scope.querySelectorAll('[data-cf-part]')];
     const current = new Map(parts(root).map((element) => [element.dataset.cfPart, element]));

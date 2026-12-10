@@ -16,7 +16,6 @@ from __future__ import annotations
 import contextlib
 import json
 import platform
-import re
 import shutil
 import subprocess
 import sys
@@ -28,7 +27,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Literal
 
-from . import adapters, markdown, render, tables
+from . import adapters, markdown, render, tables, tex
 from . import comments as reader_comments
 from .document import LiveDocument, find, now, running_agent, slugify
 from .images import Asset, shrink
@@ -454,9 +453,16 @@ class Report(LiveDocument):
             embedded.append(sha)
             return markdown.ASSET_SCHEME + sha
 
+        errors: list[str] = []
         html = markdown.render(
-            text, base_dir=self.base_dir, embed=embed, allow_html=allow_html, heading_shift=heading_shift
+            text,
+            base_dir=self.base_dir,
+            embed=embed,
+            allow_html=allow_html,
+            heading_shift=heading_shift,
+            math_errors=errors,
         )
+        _warn_math(errors)
         return html, embedded
 
     def text(self, text: str, *, key: str | None = None, allow_html: bool = False) -> str | None:
@@ -589,8 +595,17 @@ class Report(LiveDocument):
 
     def _caption(self, node: dict[str, Any], caption: str | None) -> None:
         if caption:
-            node["caption_html"] = markdown.render_inline(caption)
-            node["caption_text"] = re.sub(r"[*_`]", "", caption)
+            errors: list[str] = []
+            node["caption_html"] = markdown.render_inline(caption, math_errors=errors)
+            _warn_math(errors)
+            node["caption_text"] = tex.plain(caption)
+
+    def equation(self, tex_source: str, *, key: str | None = None) -> str | None:
+        """A displayed, numbered equation in TeX (without the ``$$``). Text refers to it with
+        ``[](#key)``, which reads "Equation 2". Unnumbered ones go in text as ``$$…$$``."""
+        html, error = tex.to_html(tex_source, display=True)
+        _warn_math([error] if error else [])
+        return self._add({"type": "equation", "tex": tex_source.strip(), "mathml": html}, key)
 
     def plotly(
         self,
@@ -903,6 +918,12 @@ class Report(LiveDocument):
     def __repr__(self) -> str:
         sections = sum(1 for node in self._doc["nodes"] if node["type"] == "section")
         return f"<Report {self._doc['meta'].get('title')!r}: {sections} sections, {self.path}>"
+
+
+def _warn_math(errors: list[str]) -> None:
+    """Tells the script's author at once; `check` and `finalize` report it again from the page."""
+    for error in errors:
+        print(f"storyteller: {error}", file=sys.stderr)
 
 
 def _replace_asset(nodes: list[dict[str, Any]], old: str, new: str) -> None:

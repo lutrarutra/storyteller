@@ -73,7 +73,8 @@ How it behaves:
 | `r.metrics({...})` or `[sty.Metric(label, value, note=, status="good"/"warning"/"critical")]` | 2–6 headline numbers. |
 | `r.scores([sty.ScoreBar(label, value, max=1, steps=[...], status=, note=), sty.StackedBar(label, [(name, count, tone)])], title=, subtitle=, badges=, footnote=, top=)` | A scorecard: one bar per row on a fixed scale, in the order given; `value=None` greys the row out as n/a (say why in `note`); `steps` are an ordinal scale from worst to best and `value` is the index reached. `top=True` puts it above the summary. For reports in a series that must look alike (audits, benchmarks), build it in code from data, never by hand. |
 | `r.ideas(json.loads(subprocess.run(["codeflower-roots", "tree", "--json"], capture_output=True, text=True).stdout), title=)` | The project's map of ideas (Roots) as a tree: status, todos, conclusions, files, comments. Only when the user asks for it (or a skill such as codeflower-audit does); `comments=False` leaves the comments out. |
-| `r.text(md)` | Markdown prose. `![alt](figures/x.png)` images are embedded. |
+| `r.text(md)` | Markdown prose. `![alt](figures/x.png)` images are embedded. `$…$` and `$$…$$` are math (see "Math"). |
+| `r.equation(tex, key=)` | A numbered displayed equation, in TeX without the `$$`. `[](#key)` reads "Equation 2". |
 | `r.figure(obj, caption)` | matplotlib figure or axes, seaborn grid, PIL image, array, image path. Plotly figures go interactive. |
 | `r.plotly(fig, caption, static=mpl_fig)` | A chart the reader should hover or zoom (embeddings, dense scatter). |
 | `r.table(df, caption, format=, flags=)` | Results tables. Shows `max_rows=50`. `flags` highlights cells (booleans per row, a boolean frame, or `f(row, col)`). |
@@ -174,6 +175,27 @@ with r.section("qc", "Quality control"):
   checked, so do not pass your own palettes.
 - Look at what you made before you show it: open the figure PNGs/SVGs you embed (your
   file tool shows images), and check the HTML with `storyteller check reports/pbmc.html`.
+
+### Math
+
+Write math in TeX: `$…$` inline, `$$…$$` displayed. Both work in text, the summary, callouts and
+captions. An equation that the text refers to is a block of its own, numbered:
+
+```python
+r.text("Counts follow a negative binomial, [](#nb), with intercept $b_g$ for gene $g$.")
+r.equation(r"y_{gi} \sim \operatorname{NB}(\mu_{gi}, \phi_g)", key="nb")   # → "(1)", "Equation 1"
+r.text("The size factors are\n\n$$\ns_i = \\operatorname{median}_g \\frac{y_{gi}}{\\bar y_g}\n$$")
+r.figure(fig, caption="Density of $\\hat\\beta_g$ under $H_0$.")
+```
+
+- Use raw strings (`r"..."`) or double the backslashes: `"\\beta"`, as `"\b"` is a backspace.
+- Use math for symbols, variables and formulas (`$b_g$`, `$\alpha = 0.05$`, `$\log_2$ fold change`);
+  plain numbers and units stay text.
+- Prices usually stay text (`$5 and $10`), but in a paragraph with math write them as `\$5`.
+- Math is typeset to MathML when the text is added (Temml, run by Node.js): no script runs in the
+  report, so it shows in the static view, in print and in the PDF. TeX it cannot typeset shows as
+  red code; the script prints why, and `finalize()` and `storyteller check` report it.
+- Slides (`sty.Deck`) have no math: write it as text there.
 
 ## Size, sharing and PDF
 
