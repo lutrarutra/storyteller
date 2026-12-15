@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- A report written in an Antigravity chat names the agent and model in its footer, as Claude Code's
+  and Codex's do.
+
 ## 0.8.0
 
 - Math: TeX in text, summaries, callouts and captions, `$…$` inline and `$$…$$` displayed, and
