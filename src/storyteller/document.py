@@ -63,7 +63,7 @@ def find(nodes: list[dict[str, Any]], key: str) -> tuple[list[dict[str, Any]], i
     return None
 
 
-SESSION_ENV = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")
+SESSION_ENV = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_CONVERSATION_ID")
 
 
 def running_agent(environ: Mapping[str, str] = os.environ) -> dict[str, str]:

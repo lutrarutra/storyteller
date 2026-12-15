@@ -69,6 +69,10 @@ def test_agent_and_model_come_from_the_chat_running_the_script(tmp_path, monkeyp
     (info / "c.json").write_text(json.dumps({"agent": "dsh", "turn": True}))
     monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
     assert report_module.running_agent() == {}
+    # Antigravity names its chat in its own variable.
+    (info / "d.json").write_text(json.dumps({"agent": "Antigravity", "model": "Gemini 4", "turn": False}))
+    monkeypatch.setenv("ANTIGRAVITY_CONVERSATION_ID", "d")
+    assert report_module.running_agent() == {"agent": "Antigravity", "model": "Gemini 4"}
 
 
 def test_footer_links_to_storyteller_github_without_interactive_label():
