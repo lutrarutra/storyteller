@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- The skill's description is valid YAML again, so agents that read its front matter strictly load it.
+
 ## 0.9.0
 
 - A report written in an Antigravity chat names the agent and model in its footer, as Claude Code's
