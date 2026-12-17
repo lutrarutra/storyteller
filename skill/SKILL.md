@@ -1,6 +1,6 @@
 ---
 name: storyteller
-description: Build the analysis report as one standalone HTML file with storyteller (Python), live, section by section while the analysis runs. Use for every final report, anything the user will share, archive or print (PDF), and whenever the user should judge thresholds or filters themselves (interactive explorer). Also builds PowerPoint slide decks (.pptx) the same way, for any request for slides, a presentation or a talk, in the user's template if they have one. Not for showing a single quick figure: show the PNG with codeflower-show instead.
+description: Build the analysis report as one standalone HTML file with storyteller (Python), live, section by section while the analysis runs. Use for every final report, anything the user will share, archive or print (PDF), and whenever the user should judge thresholds or filters themselves (interactive explorer). Also builds PowerPoint slide decks (.pptx) the same way, for any request for slides, a presentation or a talk, in the user's template if they have one. Not for showing a single quick figure; show the PNG with codeflower-show instead.
 ---
 
 # Reports with storyteller
